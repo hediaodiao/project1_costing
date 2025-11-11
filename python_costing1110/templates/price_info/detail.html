@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+
+{% block title %}信息价详情 - 造价数据管理系统{% endblock %}
+
+{% block content %}
+<div class="col-12">
+    <div class="card bg-white border border-gray-200 rounded-lg shadow-lg">
+        <div class="card-header bg-primary text-white">
+            <div class="d-flex justify-content-between align-items-center">
+                <h3 class="card-title">信息价详情</h3>
+                <a href="{% url 'price_info_list' %}" class="btn btn-secondary btn-sm">
+                    <i class="fa fa-arrow-left mr-1"></i> 返回列表
+                </a>
+            </div>
+        </div>
+        <div class="card-body p-6">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="mb-4">
+                        <h4 class="text-xl font-semibold mb-2">{{ price_info.name }}</h4>
+                        <p class="text-muted">
+                            <i class="fa fa-calendar-alt mr-1"></i> 发布日期：{{ price_info.publish_date|date:"Y-m-d" }}
+                        </p>
+                    </div>
+                    
+                    <div class="border rounded-lg p-4 bg-light mb-4">
+                        <div class="row">
+                            <div class="col-6 mb-3">
+                                <p class="text-sm text-muted">材料类别</p>
+                                <p class="font-medium">{{ price_info.category.name }}</p>
+                            </div>
+                            <div class="col-6 mb-3">
+                                <p class="text-sm text-muted">地区</p>
+                                <p class="font-medium">{{ price_info.region.name }}</p>
+                            </div>
+                            <div class="col-6 mb-3">
+                                <p class="text-sm text-muted">价格</p>
+                                <p class="text-xl font-bold text-primary">{{ price_info.price }} {{ price_info.unit }}</p>
+                            </div>
+                            <div class="col-6 mb-3">
+                                <p class="text-sm text-muted">数据来源</p>
+                                <p class="font-medium">{{ price_info.source }}</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    {% if price_info.remarks %}
+                        <div class="mb-4">
+                            <h5 class="font-medium mb-2">备注</h5>
+                            <p class="text-muted">{{ price_info.remarks }}</p>
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <div class="col-md-6">
+                    <div class="border rounded-lg p-4 bg-light">
+                        <h5 class="font-medium mb-4">价格趋势图</h5>
+                        <div class="h-64">
+                            <canvas id="priceTrendChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-6">
+                <h5 class="font-medium mb-3">历史价格记录</h5>
+                <div class="table-responsive">
+                    <table class="table table-hover table-bordered">
+                        <thead class="bg-primary text-white">
+                            <tr>
+                                <th>发布日期</th>
+                                <th>价格</th>
+                                <th>单位</th>
+                                <th>数据来源</th>
+                                <th>创建时间</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% comment %} 这里可以添加相同材料的历史价格记录 {% endcomment %}
+                            <tr>
+                                <td>{{ price_info.publish_date|date:"Y-m-d" }}</td>
+                                <td class="text-primary font-weight-bold">{{ price_info.price }}</td>
+                                <td>{{ price_info.unit }}</td>
+                                <td>{{ price_info.source }}</td>
+                                <td>{{ price_info.created_at|date:"Y-m-d H:i:s" }}</td>
+                            </tr>
+                            <!-- 可以添加更多历史记录 -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 价格趋势图
+    document.addEventListener('DOMContentLoaded', function() {
+        const ctx = document.getElementById('priceTrendChart').getContext('2d');
+        
+        // 模拟数据，实际项目中应该从服务器获取
+        const labels = ['2023-06', '2023-07', '2023-08', '2023-09', '2023-10', '2023-11'];
+        const data = [
+            {{ price_info.price|add:"-20" }}, 
+            {{ price_info.price|add:"-10" }}, 
+            {{ price_info.price|add:"-5" }}, 
+            {{ price_info.price|add:"0" }}, 
+            {{ price_info.price|add:"5" }}, 
+            {{ price_info.price }}
+        ];
+        
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: '价格趋势',
+                    data: data,
+                    borderColor: '#007bff',
+                    backgroundColor: 'rgba(0, 123, 255, 0.1)',
+                    borderWidth: 2,
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: false,
+                        title: {
+                            display: true,
+                            text: '价格 ({{ price_info.unit }})'
+                        }
+                    },
+                    x: {
+                        title: {
+                            display: true,
+                            text: '日期'
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                }
+            }
+        });
+    });
+</script>
+{% endblock %}

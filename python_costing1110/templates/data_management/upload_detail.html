@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+
+{% block title %}上传记录详情 - 造价数据管理系统{% endblock %}
+
+{% block content %}
+<div class="col-12">
+    <div class="card bg-white border border-gray-200 rounded-lg shadow-lg">
+        <div class="card-header bg-primary text-white">
+            <div class="d-flex justify-content-between align-items-center">
+                <h3 class="card-title">上传记录详情</h3>
+                <a href="{% url 'data_management_dashboard' %}" class="btn btn-secondary btn-sm">
+                    <i class="fa fa-arrow-left mr-1"></i> 返回列表
+                </a>
+            </div>
+        </div>
+        <div class="card-body p-6">
+            <!-- 基本信息 -->
+            <div class="border rounded-lg p-4 bg-light mb-6">
+                <div class="row">
+                    <div class="col-md-3 mb-3">
+                        <p class="text-sm text-muted">上传类型</p>
+                        <p class="font-medium">
+                            <span class="badge {% if upload.upload_type == 'manual' %}bg-info{% else %}bg-success{% endif %}">
+                                {{ upload.get_upload_type_display }}
+                            </span>
+                        </p>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <p class="text-sm text-muted">状态</p>
+                        <p class="font-medium">
+                            <span class="badge 
+                                {% if upload.status == 'completed' %}bg-success
+                                {% elif upload.status == 'pending' %}bg-warning
+                                {% elif upload.status == 'processing' %}bg-info
+                                {% elif upload.status == 'failed' %}bg-danger
+                                {% endif %}
+                            ">
+                                {{ upload.get_status_display }}
+                            </span>
+                        </p>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <p class="text-sm text-muted">总记录数</p>
+                        <p class="font-medium">{{ upload.total_records }}</p>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <p class="text-sm text-muted">上传时间</p>
+                        <p class="font-medium">{{ upload.created_at|date:"Y-m-d H:i:s" }}</p>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <p class="text-sm text-muted">成功记录</p>
+                        <p class="font-medium text-success">{{ upload.successful_records }}</p>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <p class="text-sm text-muted">失败记录</p>
+                        <p class="font-medium text-danger">{{ upload.failed_records }}</p>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <p class="text-sm text-muted">上传文件</p>
+                        <p class="font-medium">
+                            {% if upload.file %}
+                                <a href="{{ upload.file.url }}" class="text-primary hover:underline" target="_blank">
+                                    {{ upload.file.name|cut:"uploads/" }}
+                                </a>
+                            {% else %}
+                                <span class="text-muted">无文件</span>
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+                
+                {% if upload.error_message %}
+                    <div class="mt-4 p-3 bg-danger text-white rounded">
+                        <h5 class="font-medium mb-2">错误信息</h5>
+                        <p>{{ upload.error_message }}</p>
+                    </div>
+                {% endif %}
+            </div>
+            
+            <!-- 验证记录 -->
+            {% if validations %}
+                <div>
+                    <h4 class="h5 mb-4">验证记录</h4>
+                    <div class="table-responsive">
+                        <table class="table table-hover table-bordered">
+                            <thead class="bg-primary text-white">
+                                <tr>
+                                    <th>行号</th>
+                                    <th>状态</th>
+                                    <th>错误信息</th>
+                                    <th>数据内容</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for validation in validations %}
+                                    <tr>
+                                        <td>{{ validation.row_number }}</td>
+                                        <td>
+                                            <span class="badge {% if validation.is_valid %}bg-success{% else %}bg-danger{% endif %}">
+                                                {% if validation.is_valid %}有效{% else %}无效{% endif %}
+                                            </span>
+                                        </td>
+                                        <td>{{ validation.error_message|default:"无" }}</td>
+                                        <td>
+                                            <button class="btn btn-info btn-sm" data-bs-toggle="modal" data-bs-target="#dataModal{{ validation.id }}">
+                                                <i class="fa fa-eye mr-1"></i> 查看
+                                            </button>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            {% else %}
+                <div class="text-center text-muted py-8">
+                    <i class="fa fa-search mb-2"></i>
+                    <p>暂无验证记录</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- 数据内容模态框 -->
+{% for validation in validations %}
+<div class="modal fade" id="dataModal{{ validation.id }}" tabindex="-1" aria-labelledby="dataModalLabel{{ validation.id }}" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="dataModalLabel{{ validation.id }}">数据内容 - 行 {{ validation.row_number }}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <pre class="bg-light p-4 rounded overflow-auto">
+                    {{ validation.data_content|pprint }}
+                </pre>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">关闭</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}Excel文件上传 - 造价数据管理系统{% endblock %}
+
+{% block content %}
+<div class="col-12">
+    <div class="card bg-white border border-gray-200 rounded-lg shadow-lg">
+        <div class="card-header bg-primary text-white">
+            <div class="d-flex justify-content-between align-items-center">
+                <h3 class="card-title">Excel文件上传</h3>
+                <a href="{% url 'data_management_dashboard' %}" class="btn btn-secondary btn-sm">
+                    <i class="fa fa-arrow-left mr-1"></i> 返回
+                </a>
+            </div>
+        </div>
+        <div class="card-body p-6">
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert {% if message.tags %}alert-{{ message.tags }}{% else %}alert-info{% endif %} mb-4" role="alert">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+            
+            <div class="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center mb-6">
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="mb-4">
+                        <i class="fa fa-file-excel text-5xl text-success"></i>
+                    </div>
+                    <h4 class="mb-2">拖放文件到此处或点击上传</h4>
+                    <p class="text-muted mb-4">支持 .xlsx 或 .xls 格式，最大 10MB</p>
+                    <div class="mb-4">
+                        <input type="file" name="file" accept=".xlsx,.xls" class="form-control-file">
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fa fa-upload mr-2"></i> 开始上传
+                    </button>
+                </form>
+            </div>
+            
+            <div class="bg-light p-4 rounded-lg">
+                <h4 class="h5 mb-3">上传说明</h4>
+                <ul class="list-disc pl-5">
+                    <li>请确保Excel文件包含正确的列：材料名称、类别、地区、价格、单位、发布日期</li>
+                    <li>所有必填列必须包含数据，否则可能导致上传失败</li>
+                    <li>上传后数据将进入待审核状态，审核通过后将正式生效</li>
+                    <li>您可以在数据管理仪表盘查看上传的历史记录</li>
+                </ul>
+                
+                <div class="mt-4">
+                    <a href="#" class="text-primary hover:underline">
+                        <i class="fa fa-download mr-1"></i> 下载Excel模板文件
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

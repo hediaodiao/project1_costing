@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+
+{% block title %}信息价查询 - 造价数据管理系统{% endblock %}
+
+{% block content %}
+<div class="col-12">
+    <div class="card bg-white border border-gray-200 rounded-lg shadow-lg mb-6">
+        <div class="card-header bg-primary text-white">
+            <div class="d-flex justify-content-between align-items-center">
+                <h3 class="card-title">信息价查询</h3>
+                <button id="refreshBtn" class="btn btn-secondary btn-sm">
+                    <i class="fa fa-sync-alt mr-1"></i> 刷新数据
+                </button>
+            </div>
+        </div>
+        <div class="card-body p-6">
+            <!-- 筛选条件 -->
+            <div class="bg-light p-4 rounded-lg mb-6">
+                <form method="get">
+                    <div class="row">
+                        <div class="col-md-3 mb-3">
+                            <label for="name" class="form-label">材料名称</label>
+                            <input type="text" name="name" id="name" class="form-control" value="{{ search_name }}" placeholder="请输入材料名称">
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label for="category" class="form-label">材料类别</label>
+                            <select name="category" id="category" class="form-control">
+                                <option value="">全部类别</option>
+                                {% for category in categories %}
+                                    <option value="{{ category.id }}" {% if selected_category == category.id|stringformat:"s" %}selected{% endif %}>{{ category.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label for="region" class="form-label">地区</label>
+                            <select name="region" id="region" class="form-control">
+                                <option value="">全部地区</option>
+                                {% for region in regions %}
+                                    <option value="{{ region.id }}" {% if selected_region == region.id|stringformat:"s" %}selected{% endif %}>{{ region.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label">&nbsp;</label>
+                            <div class="d-flex gap-2">
+                                <button type="submit" class="btn btn-primary flex-1">
+                                    <i class="fa fa-search mr-1"></i> 查询
+                                </button>
+                                <a href="{% url 'price_info_list' %}" class="btn btn-secondary flex-1">
+                                    <i class="fa fa-redo-alt mr-1"></i> 重置
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">发布日期范围</label>
+                            <div class="d-flex gap-2">
+                                <input type="date" name="start_date" class="form-control" value="{{ start_date }}">
+                                <span class="align-self-center">至</span>
+                                <input type="date" name="end_date" class="form-control" value="{{ end_date }}">
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            
+            <!-- 数据表格 -->
+            <div class="table-responsive">
+                <table class="table table-hover table-bordered">
+                    <thead class="bg-primary text-white">
+                        <tr>
+                            <th>材料名称</th>
+                            <th>材料类别</th>
+                            <th>地区</th>
+                            <th>价格</th>
+                            <th>单位</th>
+                            <th>发布日期</th>
+                            <th>数据来源</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if price_infos %}
+                            {% for info in price_infos %}
+                                <tr>
+                                    <td>{{ info.name }}</td>
+                                    <td>{{ info.category.name }}</td>
+                                    <td>{{ info.region.name }}</td>
+                                    <td class="text-primary font-weight-bold">{{ info.price }}</td>
+                                    <td>{{ info.unit }}</td>
+                                    <td>{{ info.publish_date|date:"Y-m-d" }}</td>
+                                    <td>{{ info.source }}</td>
+                                    <td>
+                                        <a href="{% url 'price_info_detail' info.id %}" class="btn btn-info btn-sm">
+                                            <i class="fa fa-eye mr-1"></i> 查看
+                                        </a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="8" class="text-center text-muted py-4">
+                                    <i class="fa fa-search mb-2"></i>
+                                    <p>暂无符合条件的数据</p>
+                                </td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- 分页 -->
+            {% if price_infos.has_other_pages %}
+                <div class="mt-4 d-flex justify-content-center">
+                    <nav aria-label="Page navigation">
+                        <ul class="pagination">
+                            {% if price_infos.has_previous %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ price_infos.previous_page_number }}{% if search_name %}&name={{ search_name }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if selected_region %}&region={{ selected_region }}{% endif %}{% if start_date %}&start_date={{ start_date }}{% endif %}{% if end_date %}&end_date={{ end_date }}{% endif %}" aria-label="Previous">
+                                        <span aria-hidden="true">&laquo;</span>
+                                    </a>
+                                </li>
+                            {% endif %}
+                            
+                            {% for i in price_infos.paginator.page_range %}
+                                {% if price_infos.number == i %}
+                                    <li class="page-item active">
+                                        <a class="page-link" href="#">{{ i }}</a>
+                                    </li>
+                                {% else %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{ i }}{% if search_name %}&name={{ search_name }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if selected_region %}&region={{ selected_region }}{% endif %}{% if start_date %}&start_date={{ start_date }}{% endif %}{% if end_date %}&end_date={{ end_date }}{% endif %}">{{ i }}</a>
+                                    </li>
+                                {% endif %}
+                            {% endfor %}
+                            
+                            {% if price_infos.has_next %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ price_infos.next_page_number }}{% if search_name %}&name={{ search_name }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if selected_region %}&region={{ selected_region }}{% endif %}{% if start_date %}&start_date={{ start_date }}{% endif %}{% if end_date %}&end_date={{ end_date }}{% endif %}" aria-label="Next">
+                                        <span aria-hidden="true">&raquo;</span>
+                                    </a>
+                                </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+    // 刷新数据按钮点击事件
+    document.getElementById('refreshBtn').addEventListener('click', function() {
+        // 显示加载状态
+        this.innerHTML = '<i class="fa fa-spinner fa-spin mr-1"></i> 刷新中...';
+        this.disabled = true;
+        
+        // 模拟刷新操作
+        setTimeout(() => {
+            location.reload();
+        }, 1500);
+    });
+</script>
+{% endblock %}

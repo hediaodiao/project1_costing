@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+
+{% block title %}数据管理 - 造价数据管理系统{% endblock %}
+
+{% block content %}
+<div class="col-12">
+    <div class="card bg-white border border-gray-200 rounded-lg shadow-lg mb-6">
+        <div class="card-header bg-primary text-white">
+            <div class="d-flex justify-content-between align-items-center">
+                <h3 class="card-title">数据管理仪表盘</h3>
+                <div class="btn-group">
+                    <a href="{% url 'manual_data_entry' %}" class="btn btn-secondary btn-sm">
+                        <i class="fa fa-keyboard mr-1"></i> 手动录入
+                    </a>
+                    <a href="{% url 'excel_upload' %}" class="btn btn-secondary btn-sm ml-2">
+                        <i class="fa fa-file-excel mr-1"></i> Excel上传
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="card-body p-6">
+            <!-- 统计卡片 -->
+            <div class="row mb-6">
+                <div class="col-md-3 mb-4">
+                    <div class="card h-100 bg-primary text-white rounded-lg shadow p-4">
+                        <div class="d-flex justify-between items-center">
+                            <div>
+                                <p class="text-sm opacity-75">总上传记录</p>
+                                <h4 class="text-2xl font-bold mt-1">{{ total_uploads }}</h4>
+                            </div>
+                            <div class="w-12 h-12 rounded-full bg-white/20 flex items-center justify-center">
+                                <i class="fa fa-database text-xl"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <div class="card h-100 bg-success text-white rounded-lg shadow p-4">
+                        <div class="d-flex justify-between items-center">
+                            <div>
+                                <p class="text-sm opacity-75">已完成</p>
+                                <h4 class="text-2xl font-bold mt-1">{{ completed_uploads }}</h4>
+                            </div>
+                            <div class="w-12 h-12 rounded-full bg-white/20 flex items-center justify-center">
+                                <i class="fa fa-check-circle text-xl"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <div class="card h-100 bg-warning text-white rounded-lg shadow p-4">
+                        <div class="d-flex justify-between items-center">
+                            <div>
+                                <p class="text-sm opacity-75">处理中</p>
+                                <h4 class="text-2xl font-bold mt-1">{{ pending_uploads }}</h4>
+                            </div>
+                            <div class="w-12 h-12 rounded-full bg-white/20 flex items-center justify-center">
+                                <i class="fa fa-spinner text-xl"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <div class="card h-100 bg-danger text-white rounded-lg shadow p-4">
+                        <div class="d-flex justify-between items-center">
+                            <div>
+                                <p class="text-sm opacity-75">已失败</p>
+                                <h4 class="text-2xl font-bold mt-1">{{ failed_uploads }}</h4>
+                            </div>
+                            <div class="w-12 h-12 rounded-full bg-white/20 flex items-center justify-center">
+                                <i class="fa fa-exclamation-circle text-xl"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 最近上传记录 -->
+            <div>
+                <h4 class="h5 mb-4">最近上传记录</h4>
+                <div class="table-responsive">
+                    <table class="table table-hover table-bordered">
+                        <thead class="bg-primary text-white">
+                            <tr>
+                                <th>ID</th>
+                                <th>上传类型</th>
+                                <th>文件名</th>
+                                <th>状态</th>
+                                <th>总记录</th>
+                                <th>成功</th>
+                                <th>失败</th>
+                                <th>上传时间</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if uploads %}
+                                {% for upload in uploads %}
+                                    <tr>
+                                        <td>{{ upload.id }}</td>
+                                        <td>
+                                            <span class="badge {% if upload.upload_type == 'manual' %}bg-info{% else %}bg-success{% endif %}">
+                                                {{ upload.get_upload_type_display }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            {% if upload.file %}
+                                                <a href="{{ upload.file.url }}" class="text-primary hover:underline" target="_blank">
+                                                    {{ upload.file.name|cut:"uploads/" }}
+                                                </a>
+                                            {% else %}
+                                                <span class="text-muted">无文件</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <span class="badge 
+                                                {% if upload.status == 'completed' %}bg-success
+                                                {% elif upload.status == 'pending' %}bg-warning
+                                                {% elif upload.status == 'processing' %}bg-info
+                                                {% elif upload.status == 'failed' %}bg-danger
+                                                {% endif %}
+                                            ">
+                                                {{ upload.get_status_display }}
+                                            </span>
+                                        </td>
+                                        <td>{{ upload.total_records }}</td>
+                                        <td>{{ upload.successful_records }}</td>
+                                        <td>{{ upload.failed_records }}</td>
+                                        <td>{{ upload.created_at|date:"Y-m-d H:i:s" }}</td>
+                                        <td>
+                                            <a href="{% url 'upload_detail' upload.id %}" class="btn btn-info btn-sm">
+                                                <i class="fa fa-eye mr-1"></i> 查看详情
+                                            </a>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="9" class="text-center text-muted py-4">
+                                        <i class="fa fa-search mb-2"></i>
+                                        <p>暂无上传记录</p>
+                                    </td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

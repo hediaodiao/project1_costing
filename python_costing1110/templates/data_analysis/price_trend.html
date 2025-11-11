@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+
+{% block title %}价格趋势分析 - 造价数据管理系统{% endblock %}
+
+{% block content %}
+<div class="col-12">
+    <div class="card bg-white border border-gray-200 rounded-lg shadow-lg">
+        <div class="card-header bg-primary text-white">
+            <div class="d-flex justify-content-between align-items-center">
+                <h3 class="card-title">价格趋势分析</h3>
+                <a href="{% url 'data_analysis_dashboard' %}" class="btn btn-secondary btn-sm">
+                    <i class="fa fa-arrow-left mr-1"></i> 返回
+                </a>
+            </div>
+        </div>
+        <div class="card-body p-6">
+            <!-- 筛选条件 -->
+            <div class="bg-light p-4 rounded-lg mb-6">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="row">
+                        <div class="col-md-3 mb-3">
+                            <label for="material_name" class="form-label">材料名称</label>
+                            <input type="text" name="material_name" id="material_name" class="form-control" value="{{ selected_material }}" placeholder="请输入材料名称">
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label for="category" class="form-label">材料类别</label>
+                            <select name="category" id="category" class="form-control">
+                                <option value="">全部类别</option>
+                                {% for category in categories %}
+                                    <option value="{{ category.id }}" {% if selected_category == category.id|stringformat:"s" %}selected{% endif %}>{{ category.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label for="region" class="form-label">地区</label>
+                            <select name="region" id="region" class="form-control">
+                                <option value="">全部地区</option>
+                                {% for region in regions %}
+                                    <option value="{{ region.id }}" {% if selected_region == region.id|stringformat:"s" %}selected{% endif %}>{{ region.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label for="interval" class="form-label">时间间隔</label>
+                            <select name="interval" id="interval" class="form-control">
+                                <option value="month" {% if selected_interval == 'month' %}selected{% endif %}>按月</option>
+                                <option value="quarter" {% if selected_interval == 'quarter' %}selected{% endif %}>按季度</option>
+                                <option value="year" {% if selected_interval == 'year' %}selected{% endif %}>按年</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">时间范围</label>
+                            <div class="d-flex gap-2">
+                                <input type="date" name="start_date" class="form-control" value="{{ start_date }}">
+                                <span class="align-self-center">至</span>
+                                <input type="date" name="end_date" class="form-control" value="{{ end_date }}">
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3 d-flex items-end">
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="fa fa-chart-line mr-2"></i> 分析数据
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            
+            <!-- 图表区域 -->
+            <div class="border rounded-lg p-4">
+                <div class="h-80">
+                    {% if chart_data %}
+                        <canvas id="priceTrendChart"></canvas>
+                    {% else %}
+                        <div class="flex items-center justify-center h-full text-muted">
+                            <div class="text-center">
+                                <i class="fa fa-chart-line text-5xl mb-3"></i>
+                                <p>请选择筛选条件并点击"分析数据"按钮查看图表</p>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- 数据表格 -->
+            {% if chart_data %}
+                <div class="mt-6">
+                    <h4 class="h5 mb-3">详细数据</h4>
+                    <div class="table-responsive">
+                        <table class="table table-hover table-bordered">
+                            <thead class="bg-primary text-white">
+                                <tr>
+                                    <th>日期</th>
+                                    <th>材料名称</th>
+                                    <th>价格</th>
+                                    <th>单位</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% comment %} 这里可以根据实际返回的数据显示详细表格 {% endcomment %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% if chart_data %}
+<script>
+    // 价格趋势图
+    document.addEventListener('DOMContentLoaded', function() {
+        const ctx = document.getElementById('priceTrendChart').getContext('2d');
+        const chartData = {{ chart_data|safe }};
+        
+        // 处理数据用于图表
+        const labels = chartData.map(item => item.date);
+        const datasets = [];
+        
+        // 按材料名称分组数据
+        const materialData = {};
+        chartData.forEach(item => {
+            if (!materialData[item.name]) {
+                materialData[item.name] = {
+                    label: item.name,
+                    data: [],
+                    borderColor: getRandomColor(),
+                    backgroundColor: 'rgba(0, 0, 0, 0.1)',
+                    borderWidth: 2,
+                    fill: false,
+                    tension: 0.4
+                };
+            }
+            materialData[item.name].data.push(item.price);
+        });
+        
+        // 转换为数组格式
+        for (const key in materialData) {
+            datasets.push(materialData[key]);
+        }
+        
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: datasets
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: false,
+                        title: {
+                            display: true,
+                            text: '价格'
+                        }
+                    },
+                    x: {
+                        title: {
+                            display: true,
+                            text: '日期'
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        position: 'top',
+                    },
+                    tooltip: {
+                        mode: 'index',
+                        intersect: false,
+                    }
+                }
+            }
+        });
+        
+        // 生成随机颜色的辅助函数
+        function getRandomColor() {
+            const letters = '0123456789ABCDEF';
+            let color = '#';
+            for (let i = 0; i < 6; i++) {
+                color += letters[Math.floor(Math.random() * 16)];
+            }
+            return color;
+        }
+    });
+</script>
+{% endif %}
+{% endblock %}

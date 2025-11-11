@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+
+{% block title %}数据分析 - 造价数据管理系统{% endblock %}
+
+{% block content %}
+<div class="col-12">
+    <div class="card bg-white border border-gray-200 rounded-lg shadow-lg mb-6">
+        <div class="card-header bg-primary text-white">
+            <h3 class="card-title">数据分析仪表盘</h3>
+        </div>
+        <div class="card-body p-6">
+            <!-- 分析工具导航 -->
+            <div class="row mb-6">
+                <div class="col-md-3 mb-4">
+                    <a href="{% url 'price_trend_analysis' %}" class="text-decoration-none">
+                        <div class="card h-100 bg-white border border-gray-200 rounded-lg shadow hover:shadow-lg transition-shadow duration-300">
+                            <div class="card-body d-flex flex-column">
+                                <div class="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center mb-4 text-blue-600">
+                                    <i class="fa fa-chart-line text-xl"></i>
+                                </div>
+                                <h3 class="card-title h5 mb-2">价格趋势分析</h3>
+                                <p class="card-text text-gray-600 flex-grow">分析材料价格随时间的变化趋势</p>
+                                <div class="mt-4 text-blue-600 flex items-center text-sm font-medium">
+                                    前往 <i class="fa fa-arrow-right ml-1"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <a href="#" class="text-decoration-none">
+                        <div class="card h-100 bg-white border border-gray-200 rounded-lg shadow hover:shadow-lg transition-shadow duration-300 opacity-70">
+                            <div class="card-body d-flex flex-column">
+                                <div class="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center mb-4 text-green-600">
+                                    <i class="fa fa-chart-bar text-xl"></i>
+                                </div>
+                                <h3 class="card-title h5 mb-2">类别对比分析</h3>
+                                <p class="card-text text-gray-600 flex-grow">对比不同类别材料的价格差异</p>
+                                <div class="mt-4 text-gray-600 flex items-center text-sm font-medium">
+                                    即将上线 <i class="fa fa-lock ml-1"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <a href="#" class="text-decoration-none">
+                        <div class="card h-100 bg-white border border-gray-200 rounded-lg shadow hover:shadow-lg transition-shadow duration-300 opacity-70">
+                            <div class="card-body d-flex flex-column">
+                                <div class="w-12 h-12 rounded-full bg-purple-100 flex items-center justify-center mb-4 text-purple-600">
+                                    <i class="fa fa-map-marker-alt text-xl"></i>
+                                </div>
+                                <h3 class="card-title h5 mb-2">地区对比分析</h3>
+                                <p class="card-text text-gray-600 flex-grow">对比不同地区材料的价格差异</p>
+                                <div class="mt-4 text-gray-600 flex items-center text-sm font-medium">
+                                    即将上线 <i class="fa fa-lock ml-1"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <a href="#" class="text-decoration-none">
+                        <div class="card h-100 bg-white border border-gray-200 rounded-lg shadow hover:shadow-lg transition-shadow duration-300 opacity-70">
+                            <div class="card-body d-flex flex-column">
+                                <div class="w-12 h-12 rounded-full bg-orange-100 flex items-center justify-center mb-4 text-orange-600">
+                                    <i class="fa fa-chart-pie text-xl"></i>
+                                </div>
+                                <h3 class="card-title h5 mb-2">价格分布分析</h3>
+                                <p class="card-text text-gray-600 flex-grow">分析材料价格的分布情况</p>
+                                <div class="mt-4 text-gray-600 flex items-center text-sm font-medium">
+                                    即将上线 <i class="fa fa-lock ml-1"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            </div>
+            
+            <!-- 最近分析查询 -->
+            <div>
+                <h4 class="h5 mb-4">最近分析查询</h4>
+                <div class="table-responsive">
+                    <table class="table table-hover table-bordered">
+                        <thead class="bg-primary text-white">
+                            <tr><th>ID</th>
+                                <th>分析类型</th>
+                                <th>查询参数</th>
+                                <th>执行时间</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if recent_queries %}
+                                {% for query in recent_queries %}
+                                    <tr>
+                                        <td>{{ query.id }}</td>
+                                        <td>{{ query.query_type_display }}</td>
+                                        <td>
+                                            <button class="btn btn-info btn-sm" data-bs-toggle="modal" data-bs-target="#paramsModal{{ query.id }}">
+                                                <i class="fa fa-eye mr-1"></i> 查看
+                                            </button>
+                                        </td>
+                                        <td>{{ query.executed_at|date:"Y-m-d H:i:s" }}</td>
+                                        <td>
+                                            <a href="#" class="btn btn-primary btn-sm">
+                                                <i class="fa fa-refresh mr-1"></i> 重新分析
+                                            </a>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="5" class="text-center text-muted py-4">
+                                        <i class="fa fa-search mb-2"></i>
+                                        <p>暂无分析记录</p>
+                                    </td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 参数详情模态框 -->
+{% for query in recent_queries %}
+<div class="modal fade" id="paramsModal{{ query.id }}" tabindex="-1" aria-labelledby="paramsModalLabel{{ query.id }}" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="paramsModalLabel{{ query.id }}">查询参数 - {{ query.query_type_display }}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <pre class="bg-light p-4 rounded overflow-auto">
+                    {{ query.parameters|pprint }}
+                </pre>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">关闭</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+{% endblock %}
